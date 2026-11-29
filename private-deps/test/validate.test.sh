@@ -30,7 +30,7 @@ expect "token + private-key" 1 "mutually exclusive" TOKEN=abc PRIVATE_KEY=k
 expect "token + app-id only" 1 "mutually exclusive" TOKEN=abc APP_ID=1
 expect "app-id without key" 1 "'private-key' is empty" APP_ID=1 REPOSITORIES=r
 expect "app-id without key mentions forks" 1 "forks" APP_ID=1 REPOSITORIES=r
-expect "key without app-id" 1 "'app-id' is empty" PRIVATE_KEY=k REPOSITORIES=r
+expect "key without client-id" 1 "'client-id' (or 'app-id') is empty" PRIVATE_KEY=k REPOSITORIES=r
 expect "app mode missing repositories" 1 "'repositories' is required" APP_ID=1 PRIVATE_KEY=k
 expect "app mode whitespace repositories" 1 "'repositories' is required" APP_ID=1 PRIVATE_KEY=k REPOSITORIES=$' \n\t\n'
 
