@@ -4,11 +4,15 @@ author: Imentiv
 
 inputs:
   token:
-    description: PAT or fine-grained token with read access to the private repositories. Mutually exclusive with app-id.
+    description: PAT or fine-grained token with read access to the private repositories. Mutually exclusive with client-id/app-id.
+    required: false
+    default: ''
+  client-id:
+    description: GitHub App client ID (App mode). Requires private-key and repositories.
     required: false
     default: ''
   app-id:
-    description: GitHub App ID (App mode). Requires private-key and repositories.
+    description: Alias of client-id kept for existing callers. The numeric App ID works too; it is forwarded as client-id, so create-github-app-token raises no deprecation warning.
     required: false
     default: ''
   private-key:
@@ -44,7 +48,7 @@ runs:
       shell: bash
       env:
         TOKEN: ${{ inputs.token }}
-        APP_ID: ${{ inputs.app-id }}
+        APP_ID: ${{ inputs.client-id || inputs.app-id }}
         PRIVATE_KEY: ${{ inputs.private-key }}
         REPOSITORIES: ${{ inputs.repositories }}
         ACTION_PATH: ${{ github.action_path }}
@@ -52,10 +56,11 @@ runs:
 
     - name: Mint GitHub App token
       id: app-token
-      if: inputs.app-id != ''
-      uses: actions/create-github-app-token@bcd2ba49218906704ab6c1aa796996da409d3eb1 # v3.2.0
+      if: inputs.client-id != '' || inputs.app-id != ''
+      uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
       with:
-        app-id: ${{ inputs.app-id }}
+        # The action puts this in the JWT `iss`, where GitHub accepts a client ID or an App ID.
+        client-id: ${{ inputs.client-id || inputs.app-id }}
         private-key: ${{ inputs.private-key }}
         owner: ${{ inputs.owner }}
         repositories: ${{ inputs.repositories }}

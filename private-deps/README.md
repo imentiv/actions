@@ -26,7 +26,7 @@ GitHub App mode (installation token, `contents: read` only):
 ```yaml
 - uses: imentiv/actions/private-deps@<sha> # v1.0.0
   with:
-    app-id: ${{ vars.APP_ID }}
+    client-id: ${{ vars.APP_CLIENT_ID }}
     private-key: ${{ secrets.APP_PRIVATE_KEY }}
     owner: the-org-that-owns-the-repos
     repositories: |
@@ -41,8 +41,8 @@ Pin by full SHA with a version comment so Dependabot can bump it.
 
 | Input | Description |
 | --- | --- |
-| `token` | PAT / fine-grained token. Mutually exclusive with `app-id`. |
-| `app-id`, `private-key` | GitHub App mode. Both required together. |
+| `token` | PAT / fine-grained token. Mutually exclusive with `client-id`. |
+| `client-id`, `private-key` | GitHub App mode. Both required together. `app-id` is still accepted as an alias (an App ID works too). |
 | `owner` | Owner of the installation and repositories (App mode). Defaults to the **calling repository's owner**, so it must be set when the private repositories live in another org. |
 | `repositories` | Newline-separated repository names. **Required in App mode**, no default; the minted token is limited to these repositories with `contents: read`. |
 | `run` | Command(s) run under authentication, in this step only, as `bash -euo pipefail -c`. Optional: when empty the action only produces the `token` output. |
@@ -143,7 +143,7 @@ PRIVATE_DEPS_TOKEN="$(gh auth token)" ./private-deps/with-github-token.sh uv syn
    just the repositories to read.
 3. Store the App ID and generated private key as a variable and a secret in the
    caller repository (or org).
-4. In the workflow set `app-id`, `private-key`, `owner` (the installing org) and
+4. In the workflow set `client-id`, `private-key`, `owner` (the installing org) and
    `repositories`. The action mints a token limited to those repositories with
    `contents: read`, and revokes it when the job ends.
 
